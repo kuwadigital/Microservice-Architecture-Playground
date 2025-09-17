@@ -1,0 +1,20 @@
+services:
+
+  kuwa-businesspartner-frontend:
+    build:
+      context: ./kuwa-businesspartner-frontend
+      dockerfile: docker/Dockerfile
+    container_name: ${NEXT_APP_SERVICE_NAME}-container
+    depends_on:
+      - keycloak-app
+      - kuwa-businesspartner-api
+    env_file:
+      - ./kuwa-businesspartner-frontend/docker/.env
+      #- ./kuwa-businesspartner-frontend/docker/.env.local
+    volumes:
+        - ./kuwa-businesspartner-frontend/project-data/app:/app
+    ports:
+      - "${NEXT_HTTP_EXPOSE_PORT}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "localhost:host-gateway"

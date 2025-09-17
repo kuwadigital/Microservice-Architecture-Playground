@@ -1,0 +1,38 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+
+[*.php]
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[{Makefile,**.mk}]
+indent_style = tab
+
+[Dockerfile]
+indent_style = tab
+
+[*.jenkinsfile]
+indent_style = tab
+
+[*.{conf,cnf,cfg,ini}]
+indent_style = tab
+
+[*.sh]
+indent_style = tab
+
+[*.{xml,xml.dist}]
+indent_style = tab
+
+[*.{ts,tsx,js,jsx}]
+indent_size = 2

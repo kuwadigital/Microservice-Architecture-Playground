@@ -1,0 +1,40 @@
+services:
+  kafka-broker:
+    build:
+      context: ./kafka/docker/
+      dockerfile: Dockerfile
+    container_name: ${KAFKA_SERVICE_NAME}-container
+    working_dir: /opt/kafka/bin/
+    env_file:
+      - ./kafka/docker/.env
+      #- ./kafka/docker/.env.local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - ${KAFKA_BROKER_EXPOSE_PORT}:9092
+  
+  kafka-connect:
+    image: confluentinc/cp-kafka-connect:7.9.0
+    ports:
+      - ${KAFKA_CONNECT_EXPOSE_PORT}:8083
+    depends_on:
+      - kafka-broker
+    env_file:
+      - ./kafka/docker/.env
+      #- ./kafka/docker/.env.local
+  
+  kafka-ui:
+    container_name: kafka-ui
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - ${KAFKA_UI_EXPOSE_PORT}:8080
+    env_file:
+      - ./kafka/docker/.env
+      #- ./kafka/docker/.env.local
+    volumes:
+      - ./kafka/docker/kafka-ui/config.yml:/etc/kafkaui/dynamic_config.yaml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - kafka-broker
+      - kafka-connect

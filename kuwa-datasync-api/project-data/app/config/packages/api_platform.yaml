@@ -1,0 +1,85 @@
+api_platform:
+    title: KUWA DATASYNC API
+    version: 1.0.0
+    enable_swagger_ui: true
+    enable_swagger: true
+    enable_docs: true
+    # Enable the entrypoint.
+    enable_entrypoint: true
+    defaults:
+        route_prefix: /api
+        # stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
+        extra_properties:
+            standard_put: true
+            rfc_7807_compliant_errors: true
+        normalization_context:
+            # Default value to omit null values in conformance with the JSON Merge Patch RFC.
+            skip_null_values: false
+        # To enable or disable pagination for all resource collections.
+        pagination_enabled: true
+
+        # To allow the client to enable or disable the pagination.
+        pagination_client_enabled: false
+
+        # To allow the client to set the number of items per page.
+        pagination_client_items_per_page: true
+
+        # To allow the client to enable or disable the partial pagination.
+        pagination_client_partial: false
+
+        # The default number of items per page.
+        pagination_items_per_page: 30
+
+        # The maximum number of items per page.
+        pagination_maximum_items_per_page: 100
+    formats:
+        jsonld: ["application/ld+json"]
+        json: ["application/json"]
+    patch_formats:
+        json:     ["application/merge-patch+json","application/json"]
+    docs_formats:
+        jsonld: ["application/ld+json"]
+        jsonopenapi: ["application/vnd.openapi+json"]
+        html: ["text/html"]
+
+    collection:
+        # The name of the query parameter to filter nullable results (with the ExistsFilter).
+        exists_parameter_name: "exists"
+
+        # The default order of results.
+        order: "ASC"
+
+        # The name of the query parameter to order results (with the OrderFilter).
+        order_parameter_name: "order"
+
+        pagination:
+            # The default name of the parameter handling the page number.
+            page_parameter_name: "page"
+
+            # The name of the query parameter to enable or disable pagination.
+            #enabled_parameter_name: "pagination"
+
+            # The name of the query parameter to set the number of items per page.
+            items_per_page_parameter_name: itemsPerPage # Default value
+
+            # The name of the query parameter to enable or disable the partial pagination.
+            #partial_parameter_name: 'partial'
+    oauth:
+        enabled: true
+        clientId: '%env(OIDC_CLIENT_ID)%'
+        clientSecret: '%env(OIDC_CLIENT_SECRET)%'
+        pkce: true
+        type: oauth2
+        flow: authorizationCode
+        # todo retrieve url from .well-known
+        tokenUrl: '%env(OIDC_SWAGGER_SERVER_URL)%/protocol/openid-connect/token'
+        # todo retrieve url from .well-known
+        authorizationUrl: '%env(OIDC_SWAGGER_SERVER_URL)%/protocol/openid-connect/auth'
+        scopes:
+            openid: (required) Indicates that the application intends to use OIDC to verify the user's identityc
+            profile: "This scope value requests access to the End-User's default profile Claims, which are: name, family_name, given_name, middle_name, nickname, preferred_username, profile, picture, website, gender, birthdate, zoneinfo, locale, and updated_at"
+            email: This scope value requests access to the email and email_verified Claims.
+            address: This scope value requests access to the address Claim.
+            phone: This scope value requests access to the phone_number and phone_number_verified Claims.

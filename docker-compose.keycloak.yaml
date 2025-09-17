@@ -1,0 +1,35 @@
+services:
+  keycloak-db:
+    build:
+      context: ./keycloak/docker/postgresql
+      dockerfile: Dockerfile
+    container_name: ${KEYCLOAK_DB_SERVICE_NAME}-container
+    env_file:
+      - ./keycloak/docker/.env
+      #- ./keycloak/docker/.env.local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - ${KEYCLOAK_DB_EXPOSE_PORT}:5432
+      
+  keycloak-app:
+    build:
+      context:  ./keycloak/docker/keycloak
+      dockerfile: Dockerfile
+    container_name: ${KEYCLOAK_APP_SERVICE_NAME}-container
+    volumes:
+      - ./keycloak/docker/keycloak/certs/tls.crt:/opt/bitnami/keycloak/certs/tls.crt
+      - ./keycloak/docker/keycloak/certs/tls.key:/opt/bitnami/keycloak/certs/tls.key
+      - ./keycloak/project-data/plugins:/opt/bitnami/keycloak/providers
+      # - ./keycloak/docker/keycloak:/opt/bitnami/keycloak/conf
+    env_file:
+      - ./keycloak/docker/.env
+      #- ./keycloak/docker/.env.local
+    depends_on:
+      - keycloak-db
+    ports:
+      - ${KEYCLOAK_HTTP_EXPOSE_PORT}:8080
+      - ${KEYCLOAK_HTTPS_EXPOSE_PORT}:8443
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "localhost:host-gateway"

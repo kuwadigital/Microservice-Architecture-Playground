@@ -1,0 +1,102 @@
+services:
+
+  mariadb:
+    build:
+      context: ./mariadb/docker
+      dockerfile: Dockerfile
+      target: dev
+    # image: bitnami/mariadb:11.3.2
+    container_name: ${MYSQL_APP_SERVICE_NAME}-container
+    ports:
+      - ${MARIADB_EXPOSE_PORT}:3306
+    env_file:
+      - ./mariadb/docker/.env
+      #- ./mariadb/docker/.env.local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+
+  kuwa-businesspartner-api:
+    build:
+      context: ./kuwa-businesspartner-api/docker/apache-php
+      dockerfile: Dockerfile
+      target: dev
+    container_name: ${KUWA_BUSINESSPARTNER_API_SERVICE_NAME}-container
+    depends_on:
+      - keycloak-app
+      - mariadb
+    env_file:
+      - ./kuwa-businesspartner-api/docker/.env
+      #- ./kuwa-businesspartner-api/docker/.env.local
+    environment:
+      APACHE_WWW_DATA_UID: ${USER_UID}
+      APACHE_WWW_DATA_GID: ${USER_GID}
+    volumes:
+        - ./kuwa-businesspartner-api/project-data/app:/var/www/html/current:cached
+        # - ./kuwa-businesspartner-api/project-data/modules:/var/www/html/modules
+        - ./../symfony_bundles:/var/www/html/modules
+        # - ${HOME}/.composer:/var/www/.composer:cached
+        - ${HOME}/.composer/auth.json:/usr/share/composer/auth.json:cached
+        - ${HOME}/.ssh:/var/www/.ssh:ro
+    ports:
+      - ${KUWA_BUSINESSPARTNER_API_APACHE_HTTP_EXPOSE_PORT}:80
+      - ${KUWA_BUSINESSPARTNER_API_APACHE_HTTPS_EXPOSE_PORT}:443
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+
+  kuwa-product-api:
+    build:
+      context: ./kuwa-product-api/docker/apache-php
+      dockerfile: Dockerfile
+      target: dev
+    container_name: ${KUWA_PRODUCT_API_SERVICE_NAME}-container
+    depends_on:
+      - keycloak-app
+      - mariadb
+    env_file:
+      - ./kuwa-product-api/docker/.env
+      #- ./kuwa-product-api/docker/.env.local
+    environment:
+      APACHE_WWW_DATA_UID: ${USER_UID}
+      APACHE_WWW_DATA_GID: ${USER_GID}
+    volumes:
+        - ./kuwa-product-api/project-data/app:/var/www/html/current:cached
+        # - ./kuwa-businesspartner-api/project-data/modules:/var/www/html/modules
+        - ./../symfony_bundles:/var/www/html/modules:cached
+        # - ${HOME}/.composer:/var/www/.composer:cached
+        - ${HOME}/.composer/auth.json:/usr/share/composer/auth.json:cached
+        - ${HOME}/.ssh:/var/www/.ssh:ro
+    ports:
+      - ${KUWA_PRODUCT_API_APACHE_HTTP_EXPOSE_PORT}:80
+      - ${KUWA_PRODUCT_API_APACHE_HTTPS_EXPOSE_PORT}:443
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      
+  kuwa-datasync-api:
+    build:
+      context: ./kuwa-datasync-api/docker/apache-php
+      dockerfile: Dockerfile
+      target: dev
+    container_name: ${KUWA_NOTIFICATION_API_SERVICE_NAME}-container
+    depends_on:
+      - keycloak-app
+      - mariadb
+    env_file:
+      - ./kuwa-datasync-api/docker/.env
+      #- ./kuwa-datasync-api/docker/.env.local
+    environment:
+      APACHE_WWW_DATA_UID: ${USER_UID}
+      APACHE_WWW_DATA_GID: ${USER_GID}
+    volumes:
+        - ./kuwa-datasync-api/project-data/app:/var/www/html/current:cached
+        # - ./kuwa-businesspartner-api/project-data/modules:/var/www/html/modules
+        - ./../symfony_bundles:/var/www/html/modules:cached
+        # - ${HOME}/.composer:/var/www/.composer:cached
+        - ${HOME}/.composer/auth.json:/usr/share/composer/auth.json:cached
+        - ${HOME}/.ssh:/var/www/.ssh:ro
+    ports:
+      - ${KUWA_NOTIFICATION_API_APACHE_HTTP_EXPOSE_PORT}:80
+      - ${KUWA_NOTIFICATION_API_APACHE_HTTPS_EXPOSE_PORT}:443
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

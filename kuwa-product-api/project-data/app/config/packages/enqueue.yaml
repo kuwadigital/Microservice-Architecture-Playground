@@ -1,0 +1,11 @@
+enqueue:
+    default:
+        transport: 
+            dsn: '%env(resolve:KAFKA_DSN)%'
+            global:
+                group.id: dev.business_partner
+                metadata.broker.list: 'kafka-broker:29092'
+            topic:
+                # name: dev.business_partner.events
+                auto.offset.reset: beginning
+        client: null

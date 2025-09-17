@@ -1,0 +1,58 @@
+
+framework:
+    workflows:
+        business_partner_sync:
+            type: 'state_machine'
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: 'method'
+                property: 'syncStatus'
+            supports:
+                - App\Entity\BusinessPartner
+            initial_marking:  pending-datasyncapi-sync
+            places:
+                - pending-datasyncapi-sync
+                - pending-datasyncapi-sync-failed
+                - pending-extproviderapi-sync
+                - pending-extproviderapi-sync-failed
+                - pending-ext2provider-sync
+                - sync-completed
+                - pending-ext2provider-sync-failed
+            transitions:
+
+                to_extproviderapi:
+                    from: pending-datasyncapi-sync
+                    to: pending-extproviderapi-sync
+                fail_datasyncapi:
+                    from: pending-datasyncapi-sync
+                    to: pending-datasyncapi-sync-failed
+                to_datasyncapi_retry:
+                    from: pending-datasyncapi-sync-failed
+                    to: pending-datasyncapi-sync
+
+                to_ext2provider:
+                    from: pending-extproviderapi-sync
+                    to: pending-ext2provider-sync
+                fail_extprovider:
+                    from: pending-extproviderapi-sync
+                    to: pending-extproviderapi-sync-failed
+                to_extprovider_retry:
+                    from: pending-extproviderapi-sync-failed
+                    to: pending-extproviderapi-sync
+
+
+                to_completed:
+                    from: pending-ext2provider-sync
+                    to: sync-completed
+                fail_ext2provider:
+                    from: pending-ext2provider-sync
+                    to: pending-ext2provider-sync-failed
+                to_ext2provider_retry:
+                    from: pending-ext2provider-sync-failed
+                    to: pending-ext2provider-sync
+
+
+               
+
+                
